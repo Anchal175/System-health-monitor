@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const cron = require('node-cron');
+const path = require('path');
 
 const metricsCollector = require('../collectors/metricsCollector');
 const alertManager = require('../utils/alertManager');
@@ -15,6 +16,11 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve frontend dashboard
+app.get('/', (req, res) => {
+  res.sendFile(path.resolve(__dirname, '../../dashboard.html'));
+});
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/system-health-monitor', {
@@ -303,6 +309,7 @@ app.listen(PORT, () => {
   `);
   console.log(`📡 API Base URL: http://localhost:${PORT}/api`);
   console.log(`🏥 Health Check: http://localhost:${PORT}/api/health`);
+  console.log(`🖥️ Frontend UI: http://localhost:${PORT}/`);
   console.log(`📊 Dashboard: http://localhost:${PORT}/api/dashboard\n`);
 });
 
